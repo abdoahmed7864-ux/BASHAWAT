@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bashawat</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;font-family:'Cairo',sans-serif;margin:0;padding:0}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+html,body{max-width:100%;overflow-x:hidden;min-height:100vh;background:linear-gradient(160deg,#0c1422 0%,#122036 52%,#16263d 100%);color:#e2e8f0}
+.app{max-width:1060px;margin:0 auto;padding:12px 12px 44px}
+
+#login-screen{position:fixed;inset:0;background:linear-gradient(150deg,#080c14 0%,#101b2d 60%,#16243a 100%);display:flex;justify-content:center;align-items:center;z-index:4000;padding:16px}
+.login-card{background:#182436;border:1px solid rgba(148,163,184,.2);border-radius:16px;padding:22px;width:100%;max-width:370px}
+.login-card h2{font-size:1.25rem;text-align:center;margin-bottom:4px;font-weight:800;color:#f8fafc}
+.login-card p{font-size:.82rem;color:#94a3b8;text-align:center;margin-bottom:14px}
+
+.top-bar{background:rgba(28,40,60,.88);border:1px solid rgba(148,163,184,.18);border-radius:13px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.brand-area{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.brand-area h1{font-size:1.15rem;font-weight:800;color:#f8fafc}
+.user-tag{font-size:.75rem;background:rgba(56,189,248,.14);color:#38bdf8;border:1px solid rgba(56,189,248,.28);padding:2px 10px;border-radius:999px;font-weight:700}
+
+.btn-create-top{background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.35);padding:3px 10px;border-radius:8px;font-size:.75rem;font-weight:700;cursor:pointer}
+.btn-create-top:hover{background:rgba(56,189,248,.26)}
+
+.btn-new-lg{background:linear-gradient(135deg,#22c55e 0%,#16a34a 100%);color:#fff;border:none;padding:9px 18px;border-radius:10px;font-size:.92rem;font-weight:800;cursor:pointer}
+.btn-exit{background:rgba(248,113,113,.14);color:#f87171;border:1px solid rgba(248,113,113,.28);padding:7px 11px;border-radius:9px;font-size:.8rem;font-weight:700;cursor:pointer}
+
+.status-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;background:rgba(15,23,42,.58);border:1px solid rgba(148,163,184,.18);padding:7px;border-radius:12px}
+.tab-btn{background:rgba(51,65,85,.55);color:#e2e8f0;border:1px solid transparent;padding:5px 10px;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tab-btn.active{background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);color:#fff}
+.tab-count{background:rgba(15,23,42,.45);padding:1px 6px;border-radius:999px;font-size:.7rem}
+
+.search-input{width:100%;padding:9px 13px;border-radius:10px;border:1px solid rgba(148,163,184,.22);background:rgba(15,23,42,.75);color:#e2e8f0;font-size:.85rem;margin-bottom:10px;outline:none}
+.search-input:focus{border-color:#38bdf8}
+
+.main-workspace{display:flex;align-items:flex-start;gap:8px}
+.side-slim-stats{width:112px;flex-shrink:0;display:flex;flex-direction:column;gap:6px}
+.slim-stat-pill{background:rgba(24,36,54,.88);border:1px solid rgba(148,163,184,.2);border-radius:9px;padding:7px 8px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.slim-stat-pill:hover{background:rgba(34,50,74,.96);border-color:rgba(56,189,248,.4)}
+.slim-stat-title{display:block;font-size:.74rem;font-weight:700;color:#cbd5e1}
+
+.orders-strip-list{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+
+.order-strip-row{width:100%;background:rgba(28,40,60,.88);border:1px solid rgba(148,163,184,.18);border-right:4px solid #38bdf8;border-radius:10px;padding:7px 10px;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.order-strip-row[data-status="preparing"]{border-right-color:#fbbf24}
+.order-strip-row[data-status="delivered"]{border-right-color:#22c55e}
+.order-strip-row[data-status="returned"]{border-right-color:#f87171}
+
+.strip-index{font-size:.72rem;font-weight:800;color:#94a3b8}
+.strip-name{font-size:.86rem;font-weight:800;color:#f1f5f9}
+.strip-code{font-size:.7rem;color:#38bdf8;background:rgba(56,189,248,.12);padding:1px 6px;border-radius:6px;font-weight:700}
+.strip-meta{font-size:.74rem;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+
+.qty-highlight{background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;padding:2px 8px;border-radius:8px;font-size:.8rem;font-weight:800}
+
+.state-pop-wrap{position:relative;display:inline-block}
+.btn-order-state{background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.38);color:#fcd34d;padding:2px 8px;border-radius:7px;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn-order-state.has-state{background:rgba(34,197,94,.2);border-color:#22c55e;color:#4ade80}
+.btn-order-state:hover{filter:brightness(1.08)}
+
+/* قائمة صغيرة بنفس تصميم أزرار الحالة الداخلية تحت بعض */
+.state-mini-menu{display:none;position:absolute;top:112%;right:0;z-index:1200;background:#131e30;border:1px solid rgba(148,163,184,.28);border-radius:10px;padding:6px;min-width:146px;box-shadow:0 10px 24px rgba(0,0,0,.45);flex-direction:column;gap:6px}
+.state-mini-menu.open{display:flex}
+
+.prep-toggle{flex:1;padding:6px 8px;border-radius:8px;border:1px solid rgba(148,163,184,.22);background:rgba(15,23,42,.72);color:#94a3b8;font-size:.76rem;font-weight:700;cursor:pointer;text-align:center}
+.prep-toggle.done{background:rgba(34,197,94,.22);border-color:#22c55e;color:#4ade80}
+
+.price-muted{font-size:.75rem;font-weight:600;color:rgba(148,163,184,.62)}
+
+.empty-state{text-align:center;padding:32px 14px;background:rgba(28,40,60,.7);border:1px dashed rgba(148,163,184,.22);border-radius:11px;color:#94a3b8;font-size:.85rem}
+
+.drawer-backdrop{display:none;position:fixed;inset:0;background:rgba(2,6,23,.5);z-index:2500}
+.drawer-backdrop.open{display:block}
+.side-drawer{position:fixed;top:0;right:0;width:min(385px,86vw);height:100vh;background:linear-gradient(180deg,#162235 0%,#0f1826 100%);border-left:1px solid rgba(148,163,184,.2);padding:15px;overflow-y:auto}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:11px;border-bottom:1px solid rgba(148,163,184,.18)}
+.btn-close-x{background:rgba(148,163,184,.15);color:#e2e8f0;border:none;width:29px;height:29px;border-radius:8px;cursor:pointer;font-weight:800}
+.detail-block{background:rgba(30,41,59,.74);border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size:.82rem}
+.copy-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(148,163,184,.08)}
+.copy-line:last-child{border-bottom:none}
+.copy-text-wrap{min-width:0;flex:1;word-break:break-word}
+.detail-label{color:#94a3b8;font-weight:600}
+.btn-copy-item{background:rgba(56,189,248,.14);color:#38bdf8;border:1px solid rgba(56,189,248,.28);border-radius:6px;padding:2px 7px;font-size:.7rem;font-weight:700;cursor:pointer;flex-shrink:0}
+.btn-copy-item.copied{background:rgba(34,197,94,.22);color:#4ade80}
+
+.prep-box{display:flex;gap:8px;margin:9px 0}
+
+.design-pair-view{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.design-card-sm{position:relative;border-radius:9px;overflow:hidden;border:1px solid rgba(148,163,184,.2);background:#0f172a;aspect-ratio:1/1;cursor:pointer}
+.design-card-sm img{width:100%;height:100%;object-fit:cover;display:block}
+.design-card-sm span{position:absolute;bottom:0;left:0;right:0;background:rgba(2,6,23,.78);color:#f8fafc;font-size:.74rem;font-weight:700;text-align:center;padding:2px}
+.empty-img-box{display:flex;align-items:center;justify-content:center;height:100%;font-size:.74rem;color:#94a3b8;padding:6px;text-align:center}
+
+.drawer-actions{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.inp{width:100%;padding:8px 10px;border-radius:9px;border:1px solid rgba(148,163,184,.2);background:#0f172a;color:#e2e8f0;font-size:.84rem}
+.drawer-btns-row{display:flex;gap:8px}
+.btn-edit-order{flex:1;background:rgba(56,189,248,.18);color:#38bdf8;border:1px solid rgba(56,189,248,.35);padding:8px;border-radius:9px;font-size:.82rem;font-weight:700;cursor:pointer}
+.btn-del-order{background:rgba(248,113,113,.16);color:#f87171;border:1px solid rgba(248,113,113,.32);padding:8px 12px;border-radius:9px;font-size:.82rem;font-weight:700;cursor:pointer}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(2,6,23,.68);z-index:3200;justify-content:center;align-items:center;padding:14px}
+.modal-overlay.open{display:flex}
+.modal-box{background:#152033;border:1px solid rgba(148,163,184,.2);border-radius:15px;padding:18px;width:100%;max-width:450px;max-height:90vh;overflow-y:auto}
+.f-group{margin-bottom:10px}
+.f-group label{display:block;font-size:.8rem;font-weight:700;color:#94a3b8;margin-bottom:4px}
+.f-row-2,.upload-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.upload-box{border:1px dashed rgba(148,163,184,.35);background:rgba(15,23,42,.55);border-radius:10px;padding:8px;text-align:center}
+.upload-box-title{font-size:.78rem;font-weight:700;margin-bottom:6px;display:block}
+.upload-preview{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;margin-bottom:6px;display:none}
+.upload-actions{display:flex;gap:5px;justify-content:center}
+.btn-sm-pick{background:rgba(56,189,248,.2);color:#38bdf8;border:none;padding:4px 8px;border-radius:6px;font-size:.74rem;font-weight:700;cursor:pointer}
+.btn-sm-clear{background:rgba(248,113,113,.2);color:#f87171;border:none;padding:4px 8px;border-radius:6px;font-size:.74rem;font-weight:700;cursor:pointer}
+.modal-footer-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.btn-cancel-sm{background:rgba(148,163,184,.16);color:#e2e8f0;border:none;padding:8px 14px;border-radius:9px;font-size:.83rem;font-weight:700;cursor:pointer}
+.img-viewer-card{background:#152033;border:1px solid rgba(148,163,184,.2);border-radius:14px;padding:14px;max-width:92vw;max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:10px}
+.img-viewer-card img{max-width:100%;max-height:65vh;border-radius:10px;object-fit:contain}
+.btn-dl-link{background:#16a34a;color:#fff;text-decoration:none;padding:8px 14px;border-radius:9px;font-size:.82rem;font-weight:700}
+
+.summary-grid-box{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.summary-cell{background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:10px;text-align:center}
+.summary-cell span{display:block;font-size:.75rem;color:#94a3b8}
+.summary-cell strong{font-size:1.05rem;font-weight:800;color:#f8fafc}
+
+@media(max-width:720px){
+  .main-workspace{flex-direction:column}
+  .side-slim-stats{width:100%;flex-direction:row;flex-wrap:wrap}
+  .slim-stat-pill{flex:1;min-width:70px}
+  .strip-meta{max-width:100%}
+}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <h2>Bashawat</h2>
+    <p>تسجيل الدخول للنظام</p>
+    <form onsubmit="handleLogin(event)">
+      <div class="f-group"><label>اسم الحساب</label><input type="text" class="inp" id="login-user" required placeholder="0000"></div>
+      <div class="f-group"><label>كلمة المرور</label><input type="password" class="inp" id="login-pass" required placeholder="••••••••"></div>
+      <button type="submit" class="btn-new-lg" style="width:100%;margin-top:6px">دخول</button>
+    </form>
+  </div>
+</div>
+
+<div class="app">
+  <div class="top-bar">
+    <div class="brand-area">
+      <h1>Bashawat</h1>
+      <button type="button" class="btn-create-top" id="owner-create-btn" style="display:none" onclick="openStaffModal()">إنشاء حساب</button>
+      <span class="user-tag" id="user-badge">الحساب: -</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button type="button" class="btn-new-lg" onclick="openFormModal()">+ أوردر جديد</button>
+      <button type="button" class="btn-exit" onclick="logout()">خروج</button>
+    </div>
+  </div>
+
+  <!-- ترتيب الحالات مع جعل (تم الشحن) آخر خيار على الشمال -->
+  <div class="status-tabs">
+    <button type="button" class="tab-btn active" data-tab="confirmed" onclick="selectTab('confirmed')"><span>تم التأكيد</span><span class="tab-count" id="tc-confirmed">0</span></button>
+    <button type="button" class="tab-btn" data-tab="preparing" onclick="selectTab('preparing')"><span>جاري التجهيز</span><span class="tab-count" id="tc-preparing">0</span></button>
+    <button type="button" class="tab-btn" data-tab="delivered" onclick="selectTab('delivered')"><span>تم التسليم</span><span class="tab-count" id="tc-delivered">0</span></button>
+    <button type="button" class="tab-btn" data-tab="returned" onclick="selectTab('returned')"><span>مرتجع</span><span class="tab-count" id="tc-returned">0</span></button>
+    <button type="button" class="tab-btn" data-tab="shipping" onclick="selectTab('shipping')"><span>تم الشحن</span><span class="tab-count" id="tc-shipping">0</span></button>
+  </div>
+
+  <input type="text" class="search-input" id="search-input" oninput="renderOrders()" placeholder="ابحث داخل الحالة الحالية بجزء من الاسم أو الكود أو الموبايل أو العنوان أو الملاحظات...">
+
+  <div class="main-workspace">
+    <aside class="side-slim-stats">
+      <div class="slim-stat-pill" onclick="requestStatsModal('all')"><span class="slim-stat-title">الإجمالي</span></div>
+      <div class="slim-stat-pill" onclick="requestStatsModal('delivered')"><span class="slim-stat-title">تم التسليم</span></div>
+      <div class="slim-stat-pill" onclick="requestStatsModal('returned')"><span class="slim-stat-title">مرتجع</span></div>
+      <div class="slim-stat-pill" onclick="requestStatsModal('collected')"><span class="slim-stat-title">تحصيل</span></div>
+    </aside>
+
+    <div class="orders-strip-list" id="orders-list"></div>
+  </div>
+</div>
+
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawerOnBackdrop(event)">
+  <aside class="side-drawer" onclick="event.stopPropagation()">
+    <div class="drawer-head">
+      <h3 id="drawer-title">تفاصيل الأوردر</h3>
+      <button type="button" class="btn-close-x" onclick="closeDrawer()">✕</button>
+    </div>
+    <div id="drawer-body"></div>
+  </aside>
+</div>
+
+<div class="modal-overlay" id="stats-auth-modal" onclick="if(event.target.id==='stats-auth-modal')closeStatsAuthModal()">
+  <div class="modal-box" style="max-width:340px">
+    <h3 style="margin-bottom:10px">أدخل كلمة المرور</h3>
+    <form onsubmit="verifyStatsPassword(event)">
+      <div class="f-group"><label>كلمة المرور</label><input type="password" class="inp" id="stats-pass-input" required placeholder="••••••••"></div>
+      <div class="modal-footer-btns">
+        <button type="button" class="btn-cancel-sm" onclick="closeStatsAuthModal()">إلغاء</button>
+        <button type="submit" class="btn-new-lg" style="padding:7px 14px;font-size:.82rem">فتح</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="stats-detail-modal" onclick="if(event.target.id==='stats-detail-modal')closeStatsDetailModal()">
+  <div class="modal-box" style="max-width:380px">
+    <h3 id="stats-detail-title" style="margin-bottom:8px">تفاصيل الحساب</h3>
+    <div id="stats-detail-body"></div>
+    <div class="modal-footer-btns">
+      <button type="button" class="btn-cancel-sm" onclick="closeStatsDetailModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="form-modal">
+  <div class="modal-box">
+    <h3 id="form-modal-title" style="margin-bottom:12px">أوردر جديد</h3>
+    <form id="order-form" onsubmit="saveOrder(event)">
+      <input type="hidden" id="edit-id">
+      <div class="f-group"><label>اسم العميل</label><input type="text" class="inp" id="f-name" required></div>
+      <div class="f-row-2">
+        <div class="f-group"><label>رقم الموبايل</label><input type="tel" class="inp" id="f-phone" required></div>
+        <div class="f-group"><label>عدد المادليات</label><input type="number" class="inp" id="f-qty" required></div>
+      </div>
+      <div class="f-group"><label>المحافظة والعنوان</label><input type="text" class="inp" id="f-address" required></div>
+      <div class="f-row-2">
+        <div class="f-group"><label>سعر المنتجات</label><input type="number" class="inp" id="f-price" required></div>
+        <div class="f-group"><label>تكلفة الشحن</label><input type="number" class="inp" id="f-shipping" required></div>
+      </div>
+      <div class="f-group"><label>شركة الشحن</label><input type="text" class="inp" id="f-company"></div>
+      <div class="f-group">
+        <label>صور التصميم (وش / ضهر)</label>
+        <div class="upload-grid-2">
+          <div class="upload-box">
+            <span class="upload-box-title">صورة الوش</span>
+            <img id="up-prev-front" class="upload-preview" alt="وش">
+            <input type="file" id="up-file-front" accept="image/*" style="display:none" onchange="pickImage(event,'front')">
+            <div class="upload-actions">
+              <button type="button" class="btn-sm-pick" onclick="document.getElementById('up-file-front').click()">إضافة صورة</button>
+              <button type="button" class="btn-sm-clear" onclick="removeImage('front')">إلغاء</button>
+            </div>
+          </div>
+          <div class="upload-box">
+            <span class="upload-box-title">صورة الضهر</span>
+            <img id="up-prev-back" class="upload-preview" alt="ضهر">
+            <input type="file" id="up-file-back" accept="image/*" style="display:none" onchange="pickImage(event,'back')">
+            <div class="upload-actions">
+              <button type="button" class="btn-sm-pick" onclick="document.getElementById('up-file-back').click()">إضافة صورة</button>
+              <button type="button" class="btn-sm-clear" onclick="removeImage('back')">إلغاء</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="f-group"><label>الملاحظات</label><textarea class="inp" id="f-notes" rows="2"></textarea></div>
+      <div class="modal-footer-btns">
+        <button type="button" class="btn-cancel-sm" onclick="closeFormModal()">إلغاء</button>
+        <button type="submit" class="btn-new-lg" style="padding:8px 16px;font-size:.84rem" id="form-submit-btn">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="staff-modal" onclick="if(event.target.id==='staff-modal')closeStaffModal()">
+  <div class="modal-box" style="max-width:360px">
+    <h3 style="margin-bottom:10px">إنشاء حساب جديد</h3>
+    <form onsubmit="createStaffAccount(event)">
+      <div class="f-group"><label>الاسم الظاهر</label><input type="text" class="inp" id="new-staff-name" required placeholder="مثال: موظف تجهيز"></div>
+      <div class="f-group"><label>اسم الحساب</label><input type="text" class="inp" id="new-staff-user" required placeholder="staff1"></div>
+      <div class="f-group"><label>كلمة المرور</label><input type="password" class="inp" id="new-staff-pass" required placeholder="••••••••"></div>
+      <div class="modal-footer-btns">
+        <button type="button" class="btn-cancel-sm" onclick="closeStaffModal()">إلغاء</button>
+        <button type="submit" class="btn-new-lg" style="padding:7px 14px;font-size:.82rem">حفظ الحساب</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="viewer-modal" onclick="closeViewerOnBackdrop(event)">
+  <div class="img-viewer-card" onclick="event.stopPropagation()">
+    <h4 id="viewer-title">معاينة التصميم</h4>
+    <img id="viewer-img" src="" alt="تصميم">
+    <div style="display:flex;gap:8px">
+      <a id="viewer-dl" class="btn-dl-link" download="design.jpg">تنزيل الصورة</a>
+      <button type="button" class="btn-cancel-sm" onclick="document.getElementById('viewer-modal').classList.remove('open')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const OWNER_ACCOUNT={username:"0000",password:"010062",displayName:"الأونر",isOwner:true};
+const STATS_PASSCODE="010062";
+const ACCOUNTS_KEY="bashawat_accounts_v3";
+const ORDERS_KEY="bashawat_orders_v3";
+const SESSION_KEY="bashawat_session_v3";
+const STATUS_LABELS={confirmed:"تم التأكيد",preparing:"جاري التجهيز",delivered:"تم التسليم",returned:"مرتجع",shipping:"تم الشحن"};
+
+let accounts=[OWNER_ACCOUNT];
+let currentUser=null,orders=[],activeTab="confirmed",activeDrawerOrderId=null,pendingStatType=null,imageDraft={front:"",back:""};
+
+try{
+  const savedAcc=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||"null");
+  if(Array.isArray(savedAcc)&&savedAcc.length){
+    const hasOwner=savedAcc.some(a=>a.username===OWNER_ACCOUNT.username);
+    accounts=hasOwner?savedAcc:[OWNER_ACCOUNT,...savedAcc];
+  }
+}catch(_){accounts=[OWNER_ACCOUNT]}
+
+try{currentUser=JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(_){}
+try{orders=JSON.parse(localStorage.getItem(ORDERS_KEY)||"[]");if(!Array.isArray(orders))orders=[]}catch(_){orders=[]}
+
+function saveAccounts(){try{localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(accounts))}catch(_){}}
+function saveStore(){try{localStorage.setItem(ORDERS_KEY,JSON.stringify(orders))}catch(_){alert("المساحة ممتلئة")}}
+function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+function isCurrentOwner(){return Boolean(currentUser&&(currentUser.isOwner||currentUser.username===OWNER_ACCOUNT.username))}
+
+function updateAuthUI(){
+  document.getElementById("login-screen").style.display=currentUser&&currentUser.displayName?"none":"flex";
+  document.getElementById("user-badge").innerText="الحساب: "+(currentUser&&currentUser.displayName?currentUser.displayName:"-");
+  document.getElementById("owner-create-btn").style.display=isCurrentOwner()?"inline-block":"none";
+}
+
+function handleLogin(e){
+  e.preventDefault();
+  const u=document.getElementById("login-user").value.trim(),p=document.getElementById("login-pass").value;
+  if(u===OWNER_ACCOUNT.username&&p===OWNER_ACCOUNT.password){
+    currentUser={username:OWNER_ACCOUNT.username,displayName:OWNER_ACCOUNT.displayName,isOwner:true};
+  }else{
+    const f=accounts.find(a=>a.username.toLowerCase()===u.toLowerCase()&&a.password===p);
+    if(!f){alert("اسم الحساب أو كلمة المرور غير صحيحة");return}
+    currentUser={username:f.username,displayName:f.displayName,isOwner:f.username===OWNER_ACCOUNT.username};
+  }
+  try{localStorage.setItem(SESSION_KEY,JSON.stringify(currentUser))}catch(_){}
+  e.target.reset();updateAuthUI();
+}
+
+function logout(){currentUser=null;try{localStorage.removeItem(SESSION_KEY)}catch(_){}closeDrawer();closeStaffModal();closeStatsAuthModal();closeStatsDetailModal();updateAuthUI()}
+
+function openStaffModal(){if(!isCurrentOwner()){alert("إنشاء الحسابات متاح للأونر فقط");return}document.getElementById("staff-modal").classList.add("open")}
+function closeStaffModal(){document.getElementById("staff-modal").classList.remove("open")}
+function createStaffAccount(e){
+  e.preventDefault();if(!isCurrentOwner()){alert("غير مسموح");return}
+  const name=document.getElementById("new-staff-name").value.trim(),user=document.getElementById("new-staff-user").value.trim(),pass=document.getElementById("new-staff-pass").value;
+  if(accounts.some(a=>a.username.toLowerCase()===user.toLowerCase())){alert("اسم الحساب موجود بالفعل");return}
+  accounts.push({username:user,password:pass,displayName:name,isOwner:false});
+  saveAccounts();e.target.reset();closeStaffModal();alert("تم إنشاء الحساب بنجاح");
+}
+
+function requestStatsModal(type){pendingStatType=type;document.getElementById("stats-pass-input").value="";document.getElementById("stats-auth-modal").classList.add("open");setTimeout(()=>document.getElementById("stats-pass-input").focus(),50)}
+function closeStatsAuthModal(){document.getElementById("stats-auth-modal").classList.remove("open")}
+function closeStatsDetailModal(){document.getElementById("stats-detail-modal").classList.remove("open")}
+
+function verifyStatsPassword(e){
+  e.preventDefault();
+  if(document.getElementById("stats-pass-input").value.trim()!==STATS_PASSCODE){alert("كلمة المرور غير صحيحة");return}
+  closeStatsAuthModal();renderStatsDetailModal(pendingStatType);document.getElementById("stats-detail-modal").classList.add("open");
+}
+
+function computeStats(){
+  let totalCount=orders.length,deliveredCount=0,returnedCount=0,collectedAmount=0,allItemsTotal=0,totalMedals=0;
+  orders.forEach(o=>{
+    const st=o.status||"confirmed",price=Number(o.price||0),ship=Number(o.shipping||0);
+    totalMedals+=Number(o.qty||1);allItemsTotal+=(price+ship);
+    if(st==="delivered"){deliveredCount++;collectedAmount+=price}
+    if(st==="returned"){returnedCount++}
+  });
+  return{totalCount,deliveredCount,returnedCount,collectedAmount,allItemsTotal,totalMedals};
+}
+
+function renderStatsDetailModal(type){
+  const s=computeStats(),titles={all:"تفاصيل الإجمالي",delivered:"تفاصيل تم التسليم",returned:"تفاصيل المرتجع",collected:"تفاصيل التحصيل"};
+  document.getElementById("stats-detail-title").innerText=titles[type]||"تفاصيل الحساب";
+  document.getElementById("stats-detail-body").innerHTML=`
+    <div class="summary-grid-box">
+      <div class="summary-cell"><span>إجمالي الأوردرات</span><strong>${s.totalCount}</strong></div>
+      <div class="summary-cell"><span>إجمالي المادليات</span><strong>${s.totalMedals}</strong></div>
+      <div class="summary-cell"><span>تم التسليم</span><strong style="color:#4ade80">${s.deliveredCount}</strong></div>
+      <div class="summary-cell"><span>مرتجع</span><strong style="color:#f87171">${s.returnedCount}</strong></div>
+      <div class="summary-cell"><span>التحصيل</span><strong style="color:#38bdf8">${s.collectedAmount}</strong></div>
+      <div class="summary-cell"><span>قيمة الأوردرات</span><strong>${s.allItemsTotal}</strong></div>
+    </div>`;
+}
+
+function selectTab(t){activeTab=t;document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));renderOrders()}
+
+function toggleStateMenu(ev,id){
+  ev.stopPropagation();
+  document.querySelectorAll(".state-mini-menu.open").forEach(m=>{if(m.id!=="state-menu-"+id)m.classList.remove("open")});
+  const menu=document.getElementById("state-menu-"+id);
+  if(menu)menu.classList.toggle("open");
+}
+document.addEventListener("click",()=>{document.querySelectorAll(".state-mini-menu.open").forEach(m=>m.classList.remove("open"))});
+
+function setOrderPrintPress(ev,id,field){
+  ev.stopPropagation();
+  const o=orders.find(x=>x.id===id);if(!o)return;
+  if(field==="printed"){o.printed=!o.printed;if(o.printed)o.pressed=false}
+  if(field==="pressed"){o.pressed=!o.pressed;if(o.pressed)o.printed=false}
+  saveStore();renderOrders();if(activeDrawerOrderId===id)renderDrawer(id);
+}
+
+function copyDetailText(btn,txt){
+  const v=String(txt??""),done=()=>{const old=btn.innerText;btn.innerText="تم النسخ";btn.classList.add("copied");setTimeout(()=>{btn.innerText=old;btn.classList.remove("copied")},1000)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done).catch(()=>fbCopy(v,done))}else fbCopy(v,done);
+}
+function fbCopy(v,done){const t=document.createElement("textarea");t.value=v;document.body.appendChild(t);t.select();document.execCommand("copy");document.body.removeChild(t);done()}
+
+function compressImg(file,maxW=850,q=.75){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=ev=>{const img=new Image();img.onload=()=>{let w=img.width,h=img.height;if(w>maxW){h=Math.round(h*maxW/w);w=maxW}const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);res(c.toDataURL("image/jpeg",q))};img.onerror=rej;img.src=ev.target.result};
+    r.onerror=rej;r.readAsDataURL(file);
+  });
+}
+async function pickImage(e,side){const f=e.target.files[0];if(!f)return;try{imageDraft[side]=await compressImg(f);refreshUploadPreviews()}catch(_){alert("تعذر تحميل الصورة")}}
+function removeImage(side){imageDraft[side]="";document.getElementById("up-file-"+side).value="";refreshUploadPreviews()}
+function refreshUploadPreviews(){["front","back"].forEach(s=>{const el=document.getElementById("up-prev-"+s);if(imageDraft[s]){el.src=imageDraft[s];el.style.display="block"}else{el.src="";el.style.display="none"}})}
+
+function openFormModal(id=null){
+  document.getElementById("order-form").reset();document.getElementById("edit-id").value="";imageDraft={front:"",back:""};
+  if(id){
+    const o=orders.find(x=>x.id===id);if(!o)return;
+    document.getElementById("form-modal-title").innerText="تعديل الأوردر ("+(o.orderCode||"")+")";
+    document.getElementById("form-submit-btn").innerText="حفظ التعديل";
+    document.getElementById("edit-id").value=o.id;
+    document.getElementById("f-name").value=o.name||"";document.getElementById("f-phone").value=o.phone||"";
+    document.getElementById("f-qty").value=o.qty||1;document.getElementById("f-address").value=o.address||"";
+    document.getElementById("f-price").value=o.price??0;document.getElementById("f-shipping").value=o.shipping??0;
+    document.getElementById("f-company").value=o.company||"";document.getElementById("f-notes").value=o.notes||"";
+    imageDraft.front=o.frontImage||"";imageDraft.back=o.backImage||"";
+  }else{
+    document.getElementById("form-modal-title").innerText="أوردر جديد";
+    document.getElementById("form-submit-btn").innerText="حفظ";
+  }
+  refreshUploadPreviews();document.getElementById("form-modal").classList.add("open");
+}
+function closeFormModal(){document.getElementById("form-modal").classList.remove("open")}
+
+function saveOrder(e){
+  e.preventDefault();
+  const editId=document.getElementById("edit-id").value;
+  const payload={
+    name:document.getElementById("f-name").value.trim(),phone:document.getElementById("f-phone").value.trim(),
+    qty:Number(document.getElementById("f-qty").value)||1,address:document.getElementById("f-address").value.trim(),
+    price:Number(document.getElementById("f-price").value)||0,shipping:Number(document.getElementById("f-shipping").value)||0,
+    company:document.getElementById("f-company").value.trim()||"غير محدد",notes:document.getElementById("f-notes").value.trim(),
+    frontImage:imageDraft.front||"",backImage:imageDraft.back||"",updatedAt:Date.now()
+  };
+  if(editId){const i=orders.findIndex(x=>x.id===editId);if(i>-1)orders[i]={...orders[i],...payload}}
+  else orders.unshift({...payload,id:String(Date.now())+"_"+Math.floor(Math.random()*999),orderCode:"BW-"+Math.floor(10000+Math.random()*90000),status:activeTab||"confirmed",printed:false,pressed:false,createdAt:Date.now()});
+  saveStore();renderOrders();closeFormModal();if(activeDrawerOrderId)renderDrawer(activeDrawerOrderId);
+}
+function changeOrderStatus(id,st){const i=orders.findIndex(x=>x.id===id);if(i>-1){orders[i].status=st;saveStore();renderOrders();if(activeDrawerOrderId===id)renderDrawer(id)}}
+function deleteOrderItem(id){if(!confirm("تأكيد حذف الأوردر نهائياً؟"))return;orders=orders.filter(x=>x.id!==id);saveStore();renderOrders();if(activeDrawerOrderId===id)closeDrawer()}
+
+function openDrawer(id){activeDrawerOrderId=id;renderDrawer(id);document.getElementById("drawer-backdrop").classList.add("open")}
+function closeDrawer(){activeDrawerOrderId=null;document.getElementById("drawer-backdrop").classList.remove("open")}
+function closeDrawerOnBackdrop(e){if(e.target.id==="drawer-backdrop")closeDrawer()}
+
+function viewImage(id,side){
+  const o=orders.find(x=>x.id===id);if(!o)return;
+  const src=side==="front"?o.frontImage:o.backImage;if(!src)return;
+  document.getElementById("viewer-title").innerText=(o.orderCode||"")+" - "+(side==="front"?"الوش":"الضهر");
+  document.getElementById("viewer-img").src=src;
+  const dl=document.getElementById("viewer-dl");dl.href=src;dl.download=(o.orderCode||"order")+"-"+side+".jpg";
+  document.getElementById("viewer-modal").classList.add("open");
+}
+function closeViewerOnBackdrop(e){if(e.target.id==="viewer-modal")document.getElementById("viewer-modal").classList.remove("open")}
+
+function getPrintPressLabel(o){
+  if(o.pressed)return "حالة الطباعه تم الكبس";
+  if(o.printed)return "حالة الطباعه تم الطباعة";
+  return "حالة الأوردر";
+}
+
+function renderDrawer(id){
+  const o=orders.find(x=>x.id===id);if(!o)return;
+  const total=Number(o.price||0)+Number(o.shipping||0),notes=o.notes||"لا توجد ملاحظات";
+  document.getElementById("drawer-title").innerText=(o.orderCode||"أوردر")+" — "+o.name;
+  const fBox=o.frontImage?`<div class="design-card-sm" onclick="viewImage('${o.id}','front')"><img src="${o.frontImage}" alt="وش"><span>وش</span></div>`:`<div class="design-card-sm"><div class="empty-img-box">لا يوجد وش</div></div>`;
+  const bBox=o.backImage?`<div class="design-card-sm" onclick="viewImage('${o.id}','back')"><img src="${o.backImage}" alt="ضهر"><span>ضهر</span></div>`:`<div class="design-card-sm"><div class="empty-img-box">لا يوجد ضهر</div></div>`;
+  document.getElementById("drawer-body").innerHTML=`
+    <div class="detail-block">
+      <div class="copy-line"><div class="copy-text-wrap"><span class="detail-label">الكود:</span> <strong>${esc(o.orderCode||"-")}</strong></div><button type="button" class="btn-copy-item" onclick="copyDetailText(this,'${esc(o.orderCode||"")}')">نسخ</button></div>
+      <div class="copy-line"><div class="copy-text-wrap"><span class="detail-label">العميل:</span> <strong>${esc(o.name)}</strong></div><button type="button" class="btn-copy-item" onclick="copyDetailText(this,'${esc(o.name)}')">نسخ</button></div>
+      <div class="copy-line"><div class="copy-text-wrap"><span class="detail-label">الموبايل:</span> ${esc(o.phone)}</div><button type="button" class="btn-copy-item" onclick="copyDetailText(this,'${esc(o.phone)}')">نسخ</button></div>
+      <div class="copy-line"><div class="copy-text-wrap"><span class="detail-label">العنوان:</span> ${esc(o.address)}</div><button type="button" class="btn-copy-item" onclick="copyDetailText(this,'${esc(o.address)}')">نسخ</button></div>
+      <div class="copy-line"><div class="copy-text-wrap"><span class="detail-label">عدد المادليات:</span> <strong>${o.qty||1}</strong></div><button type="button" class="btn-copy-item" onclick="copyDetailText(this,'${esc(o.qty||1)}')">نسخ</button></div>
+      <div class="copy-line"><div class="copy-text-wrap"><span class="detail-label">الشحن:</span> ${esc(o.company)} (${o.shipping||0})</div><button type="button" class="btn-copy-item" onclick="copyDetailText(this,'${esc(o.company+" - "+(o.shipping||0))}')">نسخ</button></div>
+      <div class="copy-line"><div class="copy-text-wrap"><span class="detail-label">المنتجات:</span> ${o.price||0} | <span class="detail-label">الإجمالي:</span> <strong>${total}</strong></div><button type="button" class="btn-copy-item" onclick="copyDetailText(this,'${esc(total)}')">نسخ</button></div>
+    </div>
+    <div class="prep-box">
+      <button type="button" class="prep-toggle ${o.printed?"done":""}" onclick="setOrderPrintPress(event,'${o.id}','printed')">${o.printed?"✓ تم الطباعة":"تم الطباعة"}</button>
+      <button type="button" class="prep-toggle ${o.pressed?"done":""}" onclick="setOrderPrintPress(event,'${o.id}','pressed')">${o.pressed?"✓ تم الكبس":"تم الكبس"}</button>
+    </div>
+    <div class="detail-block">
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:.82rem"><span>تصميم الأوردر</span><span>${o.qty||1} مادلية</span></div>
+      <div class="design-pair-view">${fBox}${bBox}</div>
+      <div class="copy-line" style="margin-top:8px"><div class="copy-text-wrap"><span class="detail-label">الملاحظات:</span> ${esc(notes)}</div><button type="button" class="btn-copy-item" onclick="copyDetailText(this,'${esc(notes)}')">نسخ</button></div>
+    </div>
+    <div class="drawer-actions">
+      <select class="inp" onchange="changeOrderStatus('${o.id}',this.value)">
+        <option value="confirmed" ${o.status==="confirmed"?"selected":""}>نقل إلى: تم التأكيد</option>
+        <option value="preparing" ${o.status==="preparing"?"selected":""}>نقل إلى: جاري التجهيز</option>
+        <option value="delivered" ${o.status==="delivered"?"selected":""}>نقل إلى: تم التسليم</option>
+        <option value="returned" ${o.status==="returned"?"selected":""}>نقل إلى: مرتجع</option>
+        <option value="shipping" ${o.status==="shipping"?"selected":""}>نقل إلى: تم الشحن</option>
+      </select>
+      <div class="drawer-btns-row">
+        <button type="button" class="btn-edit-order" onclick="openFormModal('${o.id}')">تعديل الطلب</button>
+        <button type="button" class="btn-del-order" onclick="deleteOrderItem('${o.id}')">حذف</button>
+      </div>
+    </div>`;
+}
+
+function renderOrders(){
+  const keys=["confirmed","preparing","delivered","returned","shipping"],counts={confirmed:0,preparing:0,delivered:0,returned:0,shipping:0};
+  orders.forEach(o=>{const st=keys.includes(o.status)?o.status:"confirmed";counts[st]++});
+  keys.forEach(k=>document.getElementById("tc-"+k).innerText=counts[k]);
+
+  const q=(document.getElementById("search-input").value||"").trim().toLowerCase();
+  const list=orders.filter(o=>{
+    const st=keys.includes(o.status)?o.status:"confirmed";
+    if(st!==activeTab)return false;
+    if(!q)return true;
+    return[o.name,o.phone,o.orderCode,o.address,o.company,o.notes,o.qty].join(" ").toLowerCase().includes(q);
+  });
+
+  const wrap=document.getElementById("orders-list");
+  if(!list.length){
+    wrap.innerHTML=`<div class="empty-state">${q?"لا توجد أوردرات مطابقة في "+STATUS_LABELS[activeTab]:"لا توجد أوردرات في "+STATUS_LABELS[activeTab]}</div>`;
+    return;
+  }
+
+  wrap.innerHTML=list.map((o,i)=>{
+    const total=Number(o.price||0)+Number(o.shipping||0),st=keys.includes(o.status)?o.status:"confirmed";
+    const btnLabel=getPrintPressLabel(o);
+    const hasState=(o.printed||o.pressed)?"has-state":"";
+    return `
+      <div class="order-strip-row" data-status="${st}" onclick="openDrawer('${o.id}')">
+        <span class="strip-index">#${i+1}</span>
+        <span class="strip-name">${esc(o.name)}</span>
+        <span class="strip-code">${esc(o.orderCode||"")}</span>
+        <span class="strip-meta">${esc(o.phone)} | ${esc(o.address)}</span>
+        <span class="qty-highlight">العدد: ${o.qty||1}</span>
+        <div class="state-pop-wrap" onclick="event.stopPropagation()">
+          <button type="button" class="btn-order-state ${hasState}" onclick="toggleStateMenu(event,'${o.id}')">${esc(btnLabel)}</button>
+          <div class="state-mini-menu" id="state-menu-${o.id}">
+            <button type="button" class="prep-toggle ${o.printed?"done":""}" onclick="setOrderPrintPress(event,'${o.id}','printed')">${o.printed?"✓ تم الطباعة":"تم الطباعة"}</button>
+            <button type="button" class="prep-toggle ${o.pressed?"done":""}" onclick="setOrderPrintPress(event,'${o.id}','pressed')">${o.pressed?"✓ تم الكبس":"تم الكبس"}</button>
+          </div>
+        </div>
+        <span class="price-muted">${total}</span>
+      </div>`;
+  }).join("");
+}
+
+updateAuthUI();renderOrders();
+</script>
+</body>
+</html>
